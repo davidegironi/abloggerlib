@@ -5,12 +5,11 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using System;
 using MongoDB.Bson;
+using System;
 
 namespace AB.Logger.Objects
 {
-
     /// <summary>
     /// LoggerEvents record
     /// </summary>

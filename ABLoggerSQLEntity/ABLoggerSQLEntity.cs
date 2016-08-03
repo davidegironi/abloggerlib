@@ -5,6 +5,8 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
+using MongoDB.Bson.IO;
+using MongoDB.Bson.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -12,10 +14,6 @@ using System.Data.Entity.Infrastructure;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Xml.Serialization;
-using MongoDB.Bson.IO;
-using MongoDB.Bson.Serialization;
 
 namespace AB.Logger
 {
@@ -82,7 +80,7 @@ namespace AB.Logger
         {
             SetDefaultProperties();
         }
-        
+
         /// <summary>
         /// Initialize the Entity Logger, set the default Username and Application
         /// </summary>
@@ -162,7 +160,7 @@ namespace AB.Logger
                 }
             }
             catch { }
-            
+
             return ret;
         }
 
@@ -203,7 +201,7 @@ namespace AB.Logger
                     {
                         BsonSerializer.Serialize(jsonWriter, typeof(Dictionary<string, object>), freezeEntity);
                     }
-                        ret = stringWriter.ToString();
+                    ret = stringWriter.ToString();
                 }
             }
             catch { }
@@ -575,5 +573,5 @@ namespace AB.Logger
             return ret;
         }
     }
-    
+
 }

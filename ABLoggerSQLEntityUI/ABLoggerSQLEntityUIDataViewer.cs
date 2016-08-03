@@ -5,13 +5,13 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using System;
-using System.Linq;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Data;
-using System.Windows.Forms;
 using AB.Logger.Objects;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace AB.Logger.UI
 {
@@ -19,7 +19,7 @@ namespace AB.Logger.UI
     {
         private BindingSource bindingSourceColumns = new BindingSource();
         private DataTable dataTableColumns = new DataTable();
-        
+
         private class VLoggerSQLColumns
         {
             public string application { get; set; }
@@ -30,18 +30,18 @@ namespace AB.Logger.UI
             public IDictionary<string, object> columns { get; set; }
             public string text { get; set; }
         }
-        
+
         public ABLoggerSQLEntityUIDataViewer()
         {
             InitializeComponent();
         }
-        
+
         private void ABLoggerSQLFreezeEntityView_Load(object sender, EventArgs e)
         {
             dataGridView_columns.DataSource = bindingSourceColumns;
             dataGridView_columns.RowHeadersWidth = 25;
         }
-        
+
         /// <summary>
         /// Filter a Dictionary List including keys
         /// </summary>
@@ -157,7 +157,7 @@ namespace AB.Logger.UI
                 itemColumn.username = log.loggersql_username;
                 itemColumn.sqlaction = log.loggersql_sqlaction;
                 itemColumn.datetime = log.loggersql_datetime;
-                
+
                 //deserialize items
                 IDictionary<string, object> items = ABLoggerSQLEntity.DeserializeFreezeEntityToDictionary(log.loggersql_freezeentity);
                 if (items != null)
@@ -194,7 +194,7 @@ namespace AB.Logger.UI
                 itemColumn.columns = items;
 
                 //add text
-                if(!String.IsNullOrEmpty(log.loggersql_text))
+                if (!String.IsNullOrEmpty(log.loggersql_text))
                 {
                     itemColumn.text = log.loggersql_text;
                     hastext = true;
@@ -299,10 +299,10 @@ namespace AB.Logger.UI
             dataGridView_columns.CleanSort();
             dataGridView_columns.SortDESC(dataGridView_columns.Columns["LOG SQL Datetime"]);
         }
-        
+
         private void dataGridView_columns_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
-            if(e.RowIndex > 0)
+            if (e.RowIndex > 0)
             {
                 if (dataGridView_columns.Columns[e.ColumnIndex].Name != "LOG Application" &&
                     dataGridView_columns.Columns[e.ColumnIndex].Name != "LOG Module" &&
@@ -311,7 +311,7 @@ namespace AB.Logger.UI
                     dataGridView_columns.Columns[e.ColumnIndex].Name != "LOG SQL Datetime" &&
                     dataGridView_columns.Columns[e.ColumnIndex].Name != "LOG Text")
                 {
-                    if(dataGridView_columns.Rows[e.RowIndex].Cells[e.ColumnIndex].Value.ToString().CompareTo(dataGridView_columns.Rows[e.RowIndex-1].Cells[e.ColumnIndex].Value.ToString()) != 0)
+                    if (dataGridView_columns.Rows[e.RowIndex].Cells[e.ColumnIndex].Value.ToString().CompareTo(dataGridView_columns.Rows[e.RowIndex - 1].Cells[e.ColumnIndex].Value.ToString()) != 0)
                     {
                         e.CellStyle.BackColor = Color.Salmon;
                     }
@@ -321,7 +321,7 @@ namespace AB.Logger.UI
 
         private void dataGridView_columns_SelectionChanged(object sender, EventArgs e)
         {
-            if(!checkBox_selectionenabled.Checked)
+            if (!checkBox_selectionenabled.Checked)
                 this.dataGridView_columns.ClearSelection();
         }
 

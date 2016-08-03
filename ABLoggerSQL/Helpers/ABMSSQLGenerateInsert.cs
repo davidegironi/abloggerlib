@@ -5,12 +5,8 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Linq;
-using System.Text;
 
 namespace AB.Logger.Helpers
 {
@@ -44,7 +40,7 @@ namespace AB.Logger.Helpers
         /// <param name="whereClause"></param>
         /// <returns></returns>
         private static string GenerateInsertQuery(SqlConnection sqlConnection, string tableName, string whereClause)
-        { 
+        {
             string ret = "";
 
             try

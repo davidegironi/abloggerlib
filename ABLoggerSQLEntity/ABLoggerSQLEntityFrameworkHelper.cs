@@ -5,16 +5,15 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using System.Linq;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Data.Entity.Core.Objects;
 using System.Data.Entity.Infrastructure;
-using System.Text.RegularExpressions;
-using System;
-using System.Reflection;
 using System.Data.SqlClient;
-using AB.Logger.Objects;
+using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace AB.Logger
 {
@@ -170,7 +169,7 @@ namespace AB.Logger
 
             return GetEntityEntryTableName(context, entityEntry);
         }
-        
+
         /// <summary>
         /// Transform a typed entity to DbEntityEntry
         /// </summary>

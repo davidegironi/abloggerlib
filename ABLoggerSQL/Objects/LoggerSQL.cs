@@ -5,8 +5,8 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using System;
 using MongoDB.Bson;
+using System;
 
 namespace AB.Logger.Objects
 {
@@ -19,7 +19,7 @@ namespace AB.Logger.Objects
         public ObjectId _id { get; set; }
 
         public string _idstring { get; set; }
-        
+
         public string loggersql_username { get; set; }
         public DateTime loggersql_datetime { get; set; }
 
