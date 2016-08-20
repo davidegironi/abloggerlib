@@ -81,6 +81,9 @@ namespace AB.Logger
                 MongoServer loggerevents_server = (new MongoClient(mongoConnectionString)).GetServer();
                 MongoDatabase loggerevents_database = loggerevents_server.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
                 _loggerEvents = loggerevents_database.GetCollection<LoggerEvents>(LoggerEventsCollectionName);
+                //create indexes
+                if (!_loggerEvents.IndexExists("loggerevents_datetime"))
+                    _loggerEvents.CreateIndex("loggerevents_datetime");
             }
             catch { }
 

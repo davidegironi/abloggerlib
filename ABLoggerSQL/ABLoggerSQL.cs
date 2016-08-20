@@ -90,6 +90,10 @@ namespace AB.Logger
                 //create indexes
                 if (!_loggerSQL.IndexExists("loggersql_whereid"))
                     _loggerSQL.CreateIndex("loggersql_whereid");
+                if (!_loggerSQL.IndexExists("loggersql_database"))
+                    _loggerSQL.CreateIndex("loggersql_database");
+                if (!_loggerSQL.IndexExists("loggersql_table"))
+                    _loggerSQL.CreateIndex("loggersql_table");
             }
             catch { }
 
