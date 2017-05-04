@@ -84,6 +84,8 @@ namespace AB.Logger
                 //create indexes
                 if (!_loggerEvents.IndexExists("loggerevents_datetime"))
                     _loggerEvents.CreateIndex("loggerevents_datetime");
+                if (!_loggerEvents.IndexExists("loggerevents_expirationdate"))
+                    _loggerEvents.CreateIndex("loggerevents_expirationdate");
             }
             catch { }
 

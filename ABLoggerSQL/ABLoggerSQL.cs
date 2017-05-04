@@ -88,6 +88,10 @@ namespace AB.Logger
                 MongoDatabase loggersql_database = loggersql_server.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
                 _loggerSQL = loggersql_database.GetCollection<LoggerSQL>(LoggerSQLCollectionName);
                 //create indexes
+                if (!_loggerSQL.IndexExists("loggersql_datetime"))
+                    _loggerSQL.CreateIndex("loggersql_datetime");
+                if (!_loggerSQL.IndexExists("loggersql_expirationdate"))
+                    _loggerSQL.CreateIndex("loggersql_expirationdate");
                 if (!_loggerSQL.IndexExists("loggersql_whereid"))
                     _loggerSQL.CreateIndex("loggersql_whereid");
                 if (!_loggerSQL.IndexExists("loggersql_database"))
