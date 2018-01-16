@@ -6,7 +6,7 @@ $solutionName = "ABLoggerLib"
 $versionMajor = "1"
 $versionMinor = "1"
 $versionBuild = GetVersionBuild
-$versionRevision = "5"
+$versionRevision = "6"
 #build version number
 $assemblyVersion = GetVersion $versionMajor $versionMinor $versionBuild $versionRevision
 $fileVersion = $assemblyVersion
@@ -46,25 +46,16 @@ $builds = @(
 				Name = "ABLoggerEvents.Test";
 			},
 			@{
-				Name = "ABLoggerEvents.TestConsole";
-			},
-			@{
 				Name = "ABLoggerSQL.SpeedTest";
 			},
 			@{
 				Name = "ABLoggerSQL.Test";
 			},
 			@{
-				Name = "ABLoggerSQL.TestConsole";
-			}
-			@{
 				Name = "ABLoggerSQLEntityUI.Debug";
 			},
 			@{
 				Name = "ABLoggerSQLEntity.Test";
-			},
-			@{
-				Name = "ABLoggerSQLEntity.TestConsole";
 			}
 		);
 		#files to include in the release binary package
