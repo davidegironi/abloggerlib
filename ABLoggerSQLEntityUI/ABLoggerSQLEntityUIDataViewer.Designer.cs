@@ -31,10 +31,8 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             this.panel1 = new System.Windows.Forms.Panel();
             this.checkBox_selectionenabled = new System.Windows.Forms.CheckBox();
-            this.button_clearAllSorting = new System.Windows.Forms.Button();
-            this.button_clearAllFilters = new System.Windows.Forms.Button();
             this.panel2 = new System.Windows.Forms.Panel();
-            this.dataGridView_columns = new Zuby.ADGV.AdvancedDataGridView();
+            this.dataGridView_columns = new System.Windows.Forms.DataGridView();
             this.panel1.SuspendLayout();
             this.panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_columns)).BeginInit();
@@ -43,8 +41,6 @@
             // panel1
             // 
             this.panel1.Controls.Add(this.checkBox_selectionenabled);
-            this.panel1.Controls.Add(this.button_clearAllSorting);
-            this.panel1.Controls.Add(this.button_clearAllFilters);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
@@ -54,32 +50,12 @@
             // checkBox_selectionenabled
             // 
             this.checkBox_selectionenabled.AutoSize = true;
-            this.checkBox_selectionenabled.Location = new System.Drawing.Point(215, 12);
+            this.checkBox_selectionenabled.Location = new System.Drawing.Point(6, 12);
             this.checkBox_selectionenabled.Name = "checkBox_selectionenabled";
             this.checkBox_selectionenabled.Size = new System.Drawing.Size(104, 17);
             this.checkBox_selectionenabled.TabIndex = 4;
             this.checkBox_selectionenabled.Text = "Enable selection";
             this.checkBox_selectionenabled.UseVisualStyleBackColor = true;
-            // 
-            // button_clearAllSorting
-            // 
-            this.button_clearAllSorting.Location = new System.Drawing.Point(109, 8);
-            this.button_clearAllSorting.Name = "button_clearAllSorting";
-            this.button_clearAllSorting.Size = new System.Drawing.Size(100, 23);
-            this.button_clearAllSorting.TabIndex = 3;
-            this.button_clearAllSorting.Text = "Reset Sorting";
-            this.button_clearAllSorting.UseVisualStyleBackColor = true;
-            this.button_clearAllSorting.Click += new System.EventHandler(this.button_clearAllSorting_Click);
-            // 
-            // button_clearAllFilters
-            // 
-            this.button_clearAllFilters.Location = new System.Drawing.Point(3, 8);
-            this.button_clearAllFilters.Name = "button_clearAllFilters";
-            this.button_clearAllFilters.Size = new System.Drawing.Size(100, 23);
-            this.button_clearAllFilters.TabIndex = 2;
-            this.button_clearAllFilters.Text = "Reset Filters";
-            this.button_clearAllFilters.UseVisualStyleBackColor = true;
-            this.button_clearAllFilters.Click += new System.EventHandler(this.button_clearAllFilters_Click);
             // 
             // panel2
             // 
@@ -100,14 +76,11 @@
             this.dataGridView_columns.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dataGridView_columns.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridView_columns.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dataGridView_columns.FilterAndSortEnabled = true;
             this.dataGridView_columns.Location = new System.Drawing.Point(0, 0);
             this.dataGridView_columns.Name = "dataGridView_columns";
             this.dataGridView_columns.ReadOnly = true;
             this.dataGridView_columns.Size = new System.Drawing.Size(401, 198);
             this.dataGridView_columns.TabIndex = 4;
-            this.dataGridView_columns.SortStringChanged += new System.EventHandler(this.dataGridView_columns_SortStringChanged);
-            this.dataGridView_columns.FilterStringChanged += new System.EventHandler(this.dataGridView_columns_FilterStringChanged);
             this.dataGridView_columns.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dataGridView_columns_CellFormatting);
             this.dataGridView_columns.SelectionChanged += new System.EventHandler(this.dataGridView_columns_SelectionChanged);
             // 
@@ -133,9 +106,7 @@
 
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Panel panel2;
-        private Zuby.ADGV.AdvancedDataGridView dataGridView_columns;
-        private System.Windows.Forms.Button button_clearAllSorting;
-        private System.Windows.Forms.Button button_clearAllFilters;
+        private System.Windows.Forms.DataGridView dataGridView_columns;
         private System.Windows.Forms.CheckBox checkBox_selectionenabled;
     }
 }

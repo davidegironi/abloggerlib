@@ -8,6 +8,7 @@
 using AB.Logger.Objects;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
@@ -275,29 +276,7 @@ namespace AB.Logger.UI
             //attach datasource to the bindingsource
             bindingSourceColumns.DataSource = dataTableColumns;
 
-            //set default sort
-            dataGridView_columns.SortDESC(dataGridView_columns.Columns["LOG SQL Datetime"]);
-        }
-
-        private void dataGridView_columns_FilterStringChanged(object sender, EventArgs e)
-        {
-            bindingSourceColumns.Filter = dataGridView_columns.FilterString;
-        }
-
-        private void dataGridView_columns_SortStringChanged(object sender, EventArgs e)
-        {
-            bindingSourceColumns.Sort = dataGridView_columns.SortString;
-        }
-
-        private void button_clearAllFilters_Click(object sender, EventArgs e)
-        {
-            dataGridView_columns.CleanFilter();
-        }
-
-        private void button_clearAllSorting_Click(object sender, EventArgs e)
-        {
-            dataGridView_columns.CleanSort();
-            dataGridView_columns.SortDESC(dataGridView_columns.Columns["LOG SQL Datetime"]);
+            dataGridView_columns.Sort(dataGridView_columns.Columns["LOG SQL Datetime"], ListSortDirection.Descending);
         }
 
         private void dataGridView_columns_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
@@ -322,7 +301,7 @@ namespace AB.Logger.UI
         private void dataGridView_columns_SelectionChanged(object sender, EventArgs e)
         {
             if (!checkBox_selectionenabled.Checked)
-                this.dataGridView_columns.ClearSelection();
+                dataGridView_columns.ClearSelection();
         }
 
     }
