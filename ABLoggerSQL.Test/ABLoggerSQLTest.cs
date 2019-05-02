@@ -227,7 +227,7 @@ namespace AB.Logger.Test
 
             Assert.That(_loggerSQL.Count(), Is.EqualTo(3));
 
-            loggersql.PurgeFull(-30);
+            loggersql.PurgeFull(-10);
 
             Assert.That(_loggerSQL.Count(), Is.EqualTo(1));
         }

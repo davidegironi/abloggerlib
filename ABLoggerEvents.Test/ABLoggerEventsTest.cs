@@ -127,7 +127,7 @@ namespace AB.Logger.Test
 
             Assert.That(_loggerEvents.Count(), Is.EqualTo(3));
 
-            loggerevents.PurgeFull(-30);
+            loggerevents.PurgeFull(-10);
 
             Assert.That(_loggerEvents.Count(), Is.EqualTo(1));
         }
