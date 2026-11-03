@@ -1,13 +1,22 @@
 ﻿using AB.Logger.Helpers;
 using AB.Logger.Objects;
-using MongoDB.Driver;
+#if NETFRAMEWORK
 using MongoDB.Driver.Builders;
+#else
+using MongoDB.Bson;
+#endif
+using MongoDB.Driver;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
+#if NETFRAMEWORK
 using System.Data.SqlClient;
+#else
+using Microsoft.Data.SqlClient;
+#endif
+using System.IO;
 using System.Linq;
 
 namespace AB.Logger.Test
@@ -16,23 +25,47 @@ namespace AB.Logger.Test
     public class ABLoggerSQLTest
     {
         private ABLoggerSQL loggersql = null;
+
+#if NETFRAMEWORK
         private MongoCollection<LoggerSQL> _loggerSQL = null;
+#else
+        private IMongoCollection<LoggerSQL> _loggerSQL = null;
+#endif
 
         private string database = "tst_abloggertest";
 
 #pragma warning disable
         public ABLoggerSQLTest()
         {
+#if !NETFRAMEWORK
+            File.Copy($"{System.Reflection.Assembly.GetExecutingAssembly().Location}.config", ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath, true);
+#endif
+            Directory.SetCurrentDirectory(TestContext.CurrentContext.TestDirectory);
+
             //build test data
             string username = "username";
             string application = "ABLoggerSQL.Test";
             string module = "MainModule";
 
+#if NETFRAMEWORK
+            MongoDatabase _database = null;
+#else
+            IMongoDatabase _database = null;
+#endif
             loggersql = new ABLoggerSQL(ConfigurationManager.AppSettings["loggerSQLConnectionString"], username, application, module, database);
 
-            MongoServer loggerevents_server = (new MongoClient(ConfigurationManager.AppSettings["loggerSQLConnectionString"])).GetServer();
-            MongoDatabase loggerevents_database = loggerevents_server.GetDatabase(MongoUrl.Create(ConfigurationManager.AppSettings["loggerSQLConnectionString"]).DatabaseName);
-            _loggerSQL = loggerevents_database.GetCollection<LoggerSQL>(ABLoggerSQL.LoggerSQLCollectionName);
+            string mongoConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"];
+            string LoggerSQLCollectionName = ABLoggerSQL.LoggerSQLCollectionName;
+
+#if NETFRAMEWORK
+            MongoServer server = (new MongoClient(mongoConnectionString)).GetServer();
+            _database = server.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
+            _loggerSQL = _database.GetCollection<LoggerSQL>(LoggerSQLCollectionName);
+#else
+            MongoClient client = new MongoClient(mongoConnectionString);
+            _database = client.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
+            _loggerSQL = _database.GetCollection<LoggerSQL>(LoggerSQLCollectionName);
+#endif
         }
 
         [Test]
@@ -63,7 +96,7 @@ namespace AB.Logger.Test
 
             bool actual = loggersql.Remove(id);
 
-            Assert.IsTrue(actual);
+            Assert.That(actual, Is.EqualTo(true));
         }
 
         [Test]
@@ -71,7 +104,7 @@ namespace AB.Logger.Test
         {
             bool actual = loggersql.Remove("xxx");
 
-            Assert.IsFalse(actual);
+            Assert.That(actual, Is.EqualTo(false));
         }
 
 
@@ -87,7 +120,7 @@ namespace AB.Logger.Test
             foreach (LoggerSQL log in loggersql.GetLogs("table01", whereid))
             {
                 bool actual = loggersql.UpdateSqlAction(log._idstring, ABLoggerSQL.Action.INSERT);
-                Assert.IsTrue(actual);
+                Assert.That(actual, Is.EqualTo(true));
             }
 
             foreach (LoggerSQL log in loggersql.GetLogs("table01", whereid))
@@ -114,7 +147,7 @@ namespace AB.Logger.Test
             foreach (LoggerSQL log in loggersql.GetLogs("table01", whereid))
             {
                 bool actual = loggersql.UpdateExpirationDate(log._idstring, now);
-                Assert.IsTrue(actual);
+                Assert.That(actual, Is.EqualTo(true));
             }
 
             foreach (LoggerSQL log in loggersql.GetLogs("table01", whereid))
@@ -141,7 +174,7 @@ namespace AB.Logger.Test
             foreach (LoggerSQL log in loggersql.GetLogs("table01", whereid))
             {
                 bool actual = loggersql.UpdateText(log._idstring, text);
-                Assert.IsTrue(actual);
+                Assert.That(actual, Is.EqualTo(true));
             }
 
             foreach (LoggerSQL log in loggersql.GetLogs("table01", whereid))
@@ -197,13 +230,19 @@ namespace AB.Logger.Test
         {
             string whereid = "xx=\"111\"";
 
+#if NETFRAMEWORK
             _loggerSQL.RemoveAll();
+#else
+            _loggerSQL.DeleteMany(FilterDefinition<LoggerSQL>.Empty);
+#endif
 
             Assert.That(loggersql.GetLogs(r => r._idstring != null).Count(), Is.EqualTo(0));
 
             loggersql.Log(ABLoggerSQL.Action.UPDATE, "table01", whereid, null, null, null, null, DateTime.Now.AddDays(+30));
             loggersql.Log(ABLoggerSQL.Action.UPDATE, "table01", whereid, null, null, null, null, DateTime.Now.AddDays(+30));
+
             //fake all datetime
+#if NETFRAMEWORK
             foreach (LoggerSQL log in _loggerSQL.FindAll())
             {
                 _loggerSQL.FindAndModify(new FindAndModifyArgs()
@@ -213,30 +252,61 @@ namespace AB.Logger.Test
                     Update = Update.Set("loggersql_datetime", DateTime.Now.AddDays(-30))
                 });
             }
+#else
+            List<LoggerSQL> allLogs = _loggerSQL.Find(Builders<LoggerSQL>.Filter.Empty).ToList();
+            foreach (LoggerSQL log in allLogs)
+            {
+                FilterDefinition<LoggerSQL> filter = Builders<LoggerSQL>.Filter.Eq("_id", log._id);
+                UpdateDefinition<LoggerSQL> update = Builders<LoggerSQL>.Update.Set("loggersql_datetime", DateTime.Now.AddDays(-30));
+                _loggerSQL.FindOneAndUpdate(
+                    filter,
+                    update,
+                    new FindOneAndUpdateOptions<LoggerSQL>
+                    {
+                        ReturnDocument = ReturnDocument.After
+                    });
+            }
+#endif
 
             loggersql.Log(ABLoggerSQL.Action.UPDATE, "table01", whereid, null, null, null, null, DateTime.Now.AddDays(+30));
             loggersql.Log(ABLoggerSQL.Action.UPDATE, "table01", whereid, null, null, null, null, DateTime.Now.AddDays(-10));
 
+#if NETFRAMEWORK
             Assert.That(_loggerSQL.Count(), Is.EqualTo(4));
+#else
+            Assert.That(_loggerSQL.EstimatedDocumentCount(), Is.EqualTo(4));
+#endif
 
             loggersql.Purge();
 
+#if NETFRAMEWORK
             Assert.That(_loggerSQL.Count(), Is.EqualTo(3));
+#else
+            Assert.That(_loggerSQL.EstimatedDocumentCount(), Is.EqualTo(3));
+#endif
 
             loggersql.PurgeFull(-40);
 
+#if NETFRAMEWORK
             Assert.That(_loggerSQL.Count(), Is.EqualTo(3));
+#else
+            Assert.That(_loggerSQL.EstimatedDocumentCount(), Is.EqualTo(3));
+#endif
 
             loggersql.PurgeFull(-10);
 
+#if NETFRAMEWORK
             Assert.That(_loggerSQL.Count(), Is.EqualTo(1));
+#else
+            Assert.That(_loggerSQL.EstimatedDocumentCount(), Is.EqualTo(1));
+#endif
         }
 
         [Test]
         public void GenerateInsertQuery1()
         {
             SqlConnection sqlConnection = new SqlConnection();
-            sqlConnection.ConnectionString = ConfigurationManager.AppSettings["tst_abloggertestConnectionString"];
+            sqlConnection.ConnectionString = ConfigurationManager.AppSettings["abloggertestConnectionString"];
 
             //insert new blog
             try
@@ -256,9 +326,10 @@ namespace AB.Logger.Test
                             sql_cm1.Connection = sqlConnection;
                             sql_cm1.CommandType = CommandType.Text;
                             sql_cm1.CommandText = @"INSERT INTO blogs
-                                    (blogs_title) VALUES
-                                    (@blogs_title)";
+                                    (blogs_title, blogs_description) VALUES
+                                    (@blogs_title, @blogs_description)";
                             sql_cm1.Parameters.Add("@blogs_title", SqlDbType.VarChar, 64).Value = "Blog1";
+                            sql_cm1.Parameters.Add("@blogs_description", SqlDbType.VarChar, 64).Value = "Description";
                             sql_cm1.ExecuteNonQuery();
 
                             sql_cm1.Dispose();
@@ -308,7 +379,7 @@ namespace AB.Logger.Test
             }
             catch { }
 
-            string insertquery = ABMSSQLGenerateInsert.GenerateInsertQuery(ConfigurationManager.AppSettings["tst_abloggertestConnectionString"], "blogs", "blogs_id = " + blogs_id);
+            string insertquery = ABMSSQLGenerateInsert.GenerateInsertQuery(ConfigurationManager.AppSettings["abloggertestConnectionString"], "blogs", "blogs_id = " + blogs_id);
 
             Assert.That(insertquery, Is.EqualTo("INSERT INTO [blogs] ([blogs_id],[blogs_title],[blogs_description]) VALUES(" + blogs_id + ",'Blog1','test description')"));
         }

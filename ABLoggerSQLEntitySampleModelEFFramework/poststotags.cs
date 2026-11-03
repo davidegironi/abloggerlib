@@ -7,19 +7,18 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace AB.Logger.Test.Model
+namespace AB.Logger.Test
 {
     using System;
     using System.Collections.Generic;
     
-    public partial class comments
+    public partial class poststotags
     {
-        public int comments_id { get; set; }
         public int posts_id { get; set; }
-        public string comments_text { get; set; }
-        public string comments_username { get; set; }
-        public string comments_email { get; set; }
+        public int tags_id { get; set; }
+        public string poststotags_comments { get; set; }
     
         public virtual posts posts { get; set; }
+        public virtual tags tags { get; set; }
     }
 }

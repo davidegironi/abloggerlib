@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>AB.Logger.Test</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="blogs.cs">
+      <DependentUpon>Model_abloggertest.tt</DependentUpon>
+    </Compile>
+    <Compile Update="comments.cs">
+      <DependentUpon>Model_abloggertest.tt</DependentUpon>
+    </Compile>
+    <Compile Update="Model_abloggertest.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Model_abloggertest.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Update="Model_abloggertest.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Model_abloggertest.tt</DependentUpon>
+    </Compile>
+    <Compile Update="Model_abloggertest.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Model_abloggertest.edmx</DependentUpon>
+    </Compile>
+    <Compile Update="posts.cs">
+      <DependentUpon>Model_abloggertest.tt</DependentUpon>
+    </Compile>
+    <Compile Update="poststotags.cs">
+      <DependentUpon>Model_abloggertest.tt</DependentUpon>
+    </Compile>
+    <Compile Update="tags.cs">
+      <DependentUpon>Model_abloggertest.tt</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EntityDeploy Include="Model_abloggertest.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>Model_abloggertest.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <None Update="Model_abloggertest.edmx.diagram">
+      <DependentUpon>Model_abloggertest.edmx</DependentUpon>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Model_abloggertest.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>Model_abloggertest.edmx</DependentUpon>
+      <LastGenOutput>Model_abloggertest.Context.cs</LastGenOutput>
+    </Content>
+    <Content Include="Model_abloggertest.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>Model_abloggertest.edmx</DependentUpon>
+      <LastGenOutput>Model_abloggertest.cs</LastGenOutput>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="EntityFramework" Version="6.5.2" />
+  </ItemGroup>
+</Project>

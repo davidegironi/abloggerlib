@@ -7,13 +7,14 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace AB.Logger.Test.Model
+namespace AB.Logger.Test
 {
     using System;
     using System.Collections.Generic;
     
     public partial class posts
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public posts()
         {
             this.comments = new HashSet<comments>();
@@ -28,7 +29,9 @@ namespace AB.Logger.Test.Model
         public string posts_email { get; set; }
     
         public virtual blogs blogs { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<comments> comments { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<poststotags> poststotags { get; set; }
     }
 }

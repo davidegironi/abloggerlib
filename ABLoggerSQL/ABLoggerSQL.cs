@@ -8,7 +8,9 @@
 using AB.Logger.Objects;
 using MongoDB.Bson;
 using MongoDB.Driver;
+#if NETFRAMEWORK
 using MongoDB.Driver.Builders;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,9 +31,22 @@ namespace AB.Logger
         public const string LoggerSQLCollectionName = "log_loggersql";
 
         /// <summary>
+        /// Mongo database
+        /// </summary>
+#if NETFRAMEWORK
+        private MongoDatabase _database = null;
+#else
+        private IMongoDatabase _database = null;
+#endif
+
+        /// <summary>
         /// Mongo collection for the logger
         /// </summary>
+#if NETFRAMEWORK
         private MongoCollection<LoggerSQL> _loggerSQL = null;
+#else
+        private IMongoCollection<LoggerSQL> _loggerSQL = null;
+#endif
 
         /// <summary>
         /// Get or Set Application name to log
@@ -84,9 +99,10 @@ namespace AB.Logger
         {
             try
             {
-                MongoServer loggersql_server = (new MongoClient(mongoConnectionString)).GetServer();
-                MongoDatabase loggersql_database = loggersql_server.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
-                _loggerSQL = loggersql_database.GetCollection<LoggerSQL>(LoggerSQLCollectionName);
+#if NETFRAMEWORK
+                MongoServer server = (new MongoClient(mongoConnectionString)).GetServer();
+                _database = server.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
+                _loggerSQL = _database.GetCollection<LoggerSQL>(LoggerSQLCollectionName);
                 //create indexes
                 if (!_loggerSQL.IndexExists("loggersql_datetime"))
                     _loggerSQL.CreateIndex("loggersql_datetime");
@@ -98,6 +114,22 @@ namespace AB.Logger
                     _loggerSQL.CreateIndex("loggersql_database");
                 if (!_loggerSQL.IndexExists("loggersql_table"))
                     _loggerSQL.CreateIndex("loggersql_table");
+#else
+                MongoClient client = new MongoClient(mongoConnectionString);
+                _database = client.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
+                _loggerSQL = _database.GetCollection<LoggerSQL>(LoggerSQLCollectionName);
+                //create indexes
+                if (!_loggerSQL.Indexes.List().ToList().Any(index => index["key"].AsBsonDocument.Elements.Any(element => element.Name == "loggersql_datetime")))
+                    _loggerSQL.Indexes.CreateOne(new CreateIndexModel<LoggerSQL>(Builders<LoggerSQL>.IndexKeys.Ascending("loggersql_datetime"), new CreateIndexOptions { Unique = false }));
+                if (!_loggerSQL.Indexes.List().ToList().Any(index => index["key"].AsBsonDocument.Elements.Any(element => element.Name == "loggersql_expirationdate")))
+                    _loggerSQL.Indexes.CreateOne(new CreateIndexModel<LoggerSQL>(Builders<LoggerSQL>.IndexKeys.Ascending("loggersql_expirationdate"), new CreateIndexOptions { Unique = false }));
+                if (!_loggerSQL.Indexes.List().ToList().Any(index => index["key"].AsBsonDocument.Elements.Any(element => element.Name == "loggersql_whereid")))
+                    _loggerSQL.Indexes.CreateOne(new CreateIndexModel<LoggerSQL>(Builders<LoggerSQL>.IndexKeys.Ascending("loggersql_whereid"), new CreateIndexOptions { Unique = false }));
+                if (!_loggerSQL.Indexes.List().ToList().Any(index => index["key"].AsBsonDocument.Elements.Any(element => element.Name == "loggersql_database")))
+                    _loggerSQL.Indexes.CreateOne(new CreateIndexModel<LoggerSQL>(Builders<LoggerSQL>.IndexKeys.Ascending("loggersql_database"), new CreateIndexOptions { Unique = false }));
+                if (!_loggerSQL.Indexes.List().ToList().Any(index => index["key"].AsBsonDocument.Elements.Any(element => element.Name == "loggersql_table")))
+                    _loggerSQL.Indexes.CreateOne(new CreateIndexModel<LoggerSQL>(Builders<LoggerSQL>.IndexKeys.Ascending("loggersql_table"), new CreateIndexOptions { Unique = false }));
+#endif
             }
             catch { }
 
@@ -219,7 +251,12 @@ namespace AB.Logger
                 log.loggersql_username = username;
                 log.loggersql_datetime = DateTime.UtcNow;
                 log.loggersql_expirationdate = expirationdate;
+#if NETFRAMEWORK
                 _loggerSQL.Save(log);
+#else
+                IMongoCollection<LoggerSQL> typedCollection = _database.GetCollection<LoggerSQL>(LoggerSQLCollectionName);
+                typedCollection.InsertOne(log);
+#endif
 
                 ret = log._id.ToString();
             }
@@ -373,128 +410,6 @@ namespace AB.Logger
         }
 
         /// <summary>
-        /// Remove the selected log
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
-        public bool Remove(string id)
-        {
-            bool ret = false;
-
-            if (_loggerSQL == null)
-                return false;
-
-            if (id.Trim().CompareTo("") == 0)
-                return false;
-
-            try
-            {
-                _loggerSQL.Remove(Query.EQ("_id", new ObjectId(id)));
-
-                ret = true;
-            }
-            catch { }
-
-            return ret;
-        }
-
-        /// <summary>
-        /// Update sql action
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="sqlaction"></param>
-        /// <returns></returns>
-        public bool UpdateSqlAction(string id, ABLoggerSQL.Action sqlaction)
-        {
-            bool ret = false;
-
-            if (_loggerSQL == null)
-                return false;
-
-            if (id.Trim().CompareTo("") == 0)
-                return false;
-
-            try
-            {
-                _loggerSQL.FindAndModify(new FindAndModifyArgs()
-                {
-                    Query = Query.EQ("_id", new ObjectId(id)),
-                    SortBy = SortBy.Null,
-                    Update = Update.Set("loggersql_sqlaction", sqlaction.ToString())
-                });
-
-                ret = true;
-            }
-            catch { }
-
-            return ret;
-        }
-
-        /// <summary>
-        /// Update expiration date
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="expirationdate"></param>
-        /// <returns></returns>
-        public bool UpdateExpirationDate(string id, Nullable<DateTime> expirationdate)
-        {
-            bool ret = false;
-
-            if (_loggerSQL == null)
-                return false;
-
-            if (id.Trim().CompareTo("") == 0)
-                return false;
-
-            try
-            {
-                _loggerSQL.FindAndModify(new FindAndModifyArgs()
-                {
-                    Query = Query.EQ("_id", new ObjectId(id)),
-                    SortBy = SortBy.Null,
-                    Update = Update.Set("loggersql_expirationdate", expirationdate)
-                });
-
-                ret = true;
-            }
-            catch { }
-
-            return ret;
-        }
-
-        /// <summary>
-        /// Update text
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="text"></param>
-        /// <returns></returns>
-        public bool UpdateText(string id, string text)
-        {
-            bool ret = false;
-
-            if (_loggerSQL == null)
-                return false;
-
-            if (id.Trim().CompareTo("") == 0)
-                return false;
-
-            try
-            {
-                _loggerSQL.FindAndModify(new FindAndModifyArgs()
-                {
-                    Query = Query.EQ("_id", new ObjectId(id)),
-                    SortBy = SortBy.Null,
-                    Update = Update.Set("loggersql_text", text)
-                });
-
-                ret = true;
-            }
-            catch { }
-
-            return ret;
-        }
-
-        /// <summary>
         /// Get logged SQL that matches selected criteria
         /// </summary>
         /// <param name="criteria"></param>
@@ -508,8 +423,16 @@ namespace AB.Logger
 
             try
             {
+#if NETFRAMEWORK
                 MongoCursor<LoggerSQL> loggersqlt = _loggerSQL.Find(Query<LoggerSQL>.Where(criteria)).SetSortOrder(SortBy.Ascending("loggersql_datetime"));
                 ret = loggersqlt.ToList<LoggerSQL>();
+#else
+                IMongoCollection<LoggerSQL> collection = _loggerSQL as IMongoCollection<LoggerSQL>;
+                ret = collection.Find(criteria)
+                                .SortBy(r => r.loggersql_datetime)
+                                .ToList();
+#endif
+
                 ret.ToList().ForEach(r => r._idstring = r._id.ToString());
             }
             catch { }
@@ -556,6 +479,170 @@ namespace AB.Logger
         }
 
         /// <summary>
+        /// Remove the selected log
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public bool Remove(string id)
+        {
+            bool ret = false;
+
+            if (_loggerSQL == null)
+                return false;
+
+            if (id.Trim().CompareTo("") == 0)
+                return false;
+
+            try
+            {
+#if NETFRAMEWORK
+                _loggerSQL.Remove(Query.EQ("_id", new ObjectId(id)));
+
+#else
+                FilterDefinition<LoggerSQL> filter = Builders<LoggerSQL>.Filter.Eq("_id", new ObjectId(id));
+                _loggerSQL.DeleteOne(filter);
+#endif
+
+                ret = true;
+            }
+            catch { }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Update sql action
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="sqlaction"></param>
+        /// <returns></returns>
+        public bool UpdateSqlAction(string id, ABLoggerSQL.Action sqlaction)
+        {
+            bool ret = false;
+
+            if (_loggerSQL == null)
+                return false;
+
+            if (id.Trim().CompareTo("") == 0)
+                return false;
+
+            try
+            {
+#if NETFRAMEWORK
+                _loggerSQL.FindAndModify(new FindAndModifyArgs()
+                {
+                    Query = Query.EQ("_id", new ObjectId(id)),
+                    SortBy = SortBy.Null,
+                    Update = Update.Set("loggersql_sqlaction", sqlaction.ToString())
+                });
+#else
+                FilterDefinition<LoggerSQL> filter = Builders<LoggerSQL>.Filter.Eq("_id", new ObjectId(id));
+                UpdateDefinition<LoggerSQL> update = Builders<LoggerSQL>.Update.Set("loggersql_sqlaction", sqlaction.ToString());
+                _loggerSQL.FindOneAndUpdate(
+                    filter,
+                    update,
+                    new FindOneAndUpdateOptions<LoggerSQL>
+                    {
+                        ReturnDocument = ReturnDocument.After
+                    });
+#endif
+
+                ret = true;
+            }
+            catch { }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Update expiration date
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="expirationdate"></param>
+        /// <returns></returns>
+        public bool UpdateExpirationDate(string id, Nullable<DateTime> expirationdate)
+        {
+            bool ret = false;
+
+            if (_loggerSQL == null)
+                return false;
+
+            if (id.Trim().CompareTo("") == 0)
+                return false;
+
+            try
+            {
+#if NETFRAMEWORK
+                _loggerSQL.FindAndModify(new FindAndModifyArgs()
+                {
+                    Query = Query.EQ("_id", new ObjectId(id)),
+                    SortBy = SortBy.Null,
+                    Update = Update.Set("loggersql_expirationdate", expirationdate)
+                });
+#else
+                FilterDefinition<LoggerSQL> filter = Builders<LoggerSQL>.Filter.Eq("_id", new ObjectId(id));
+                UpdateDefinition<LoggerSQL> update = Builders<LoggerSQL>.Update.Set("loggersql_expirationdate", expirationdate);
+                _loggerSQL.FindOneAndUpdate(
+                    filter,
+                    update,
+                    new FindOneAndUpdateOptions<LoggerSQL>
+                    {
+                        ReturnDocument = ReturnDocument.After
+                    });
+#endif
+
+                ret = true;
+            }
+            catch { }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Update text
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="text"></param>
+        /// <returns></returns>
+        public bool UpdateText(string id, string text)
+        {
+            bool ret = false;
+
+            if (_loggerSQL == null)
+                return false;
+
+            if (id.Trim().CompareTo("") == 0)
+                return false;
+
+            try
+            {
+#if NETFRAMEWORK
+                _loggerSQL.FindAndModify(new FindAndModifyArgs()
+                {
+                    Query = Query.EQ("_id", new ObjectId(id)),
+                    SortBy = SortBy.Null,
+                    Update = Update.Set("loggersql_text", text)
+                });
+#else
+                FilterDefinition<LoggerSQL> filter = Builders<LoggerSQL>.Filter.Eq("_id", new ObjectId(id));
+                UpdateDefinition<LoggerSQL> update = Builders<LoggerSQL>.Update.Set("loggersql_text", text);
+                _loggerSQL.FindOneAndUpdate(
+                    filter,
+                    update,
+                    new FindOneAndUpdateOptions<LoggerSQL>
+                    {
+                        ReturnDocument = ReturnDocument.After
+                    });
+#endif
+
+                ret = true;
+            }
+            catch { }
+
+            return ret;
+        }
+
+        /// <summary>
         /// Purge logged records with expiration date passed
         /// </summary>
         public bool Purge()
@@ -564,9 +651,14 @@ namespace AB.Logger
 
             try
             {
+#if NETFRAMEWORK
                 _loggerSQL.Remove(Query.And(
                     Query.LT("loggersql_expirationdate", DateTime.UtcNow)
                     ));
+#else
+                FilterDefinition<LoggerSQL> filter = Builders<LoggerSQL>.Filter.Lt("loggersql_expirationdate", DateTime.UtcNow);
+                _loggerSQL.DeleteMany(filter);
+#endif
 
                 ret = true;
             }
@@ -588,9 +680,14 @@ namespace AB.Logger
 
             try
             {
+#if NETFRAMEWORK
                 _loggerSQL.Remove(Query.And(
                     Query.LT("loggersql_datetime", DateTime.UtcNow.AddDays(days))
                     ));
+#else
+                FilterDefinition<LoggerSQL> filter = Builders<LoggerSQL>.Filter.Lt("loggersql_datetime", DateTime.UtcNow.AddDays(days));
+                _loggerSQL.DeleteMany(filter);
+#endif
 
                 ret = true;
             }

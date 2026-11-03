@@ -8,7 +8,9 @@
 using AB.Logger.Objects;
 using MongoDB.Bson;
 using MongoDB.Driver;
+#if NETFRAMEWORK
 using MongoDB.Driver.Builders;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,9 +31,22 @@ namespace AB.Logger
         public const string LoggerEventsCollectionName = "log_loggerevents";
 
         /// <summary>
+        /// Mongo database
+        /// </summary>
+#if NETFRAMEWORK
+        private MongoDatabase _database = null;
+#else
+        private IMongoDatabase _database = null;
+#endif
+
+        /// <summary>
         /// Mongo collection for the logger
         /// </summary>
+#if NETFRAMEWORK
         private MongoCollection<LoggerEvents> _loggerEvents = null;
+#else
+        private IMongoCollection<LoggerEvents> _loggerEvents = null;
+#endif
 
         /// <summary>
         /// Get or Set Application name to log
@@ -76,11 +91,12 @@ namespace AB.Logger
 #pragma warning disable
         public ABLoggerEvents(string mongoConnectionString)
         {
+#if NETFRAMEWORK
             try
             {
-                MongoServer loggerevents_server = (new MongoClient(mongoConnectionString)).GetServer();
-                MongoDatabase loggerevents_database = loggerevents_server.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
-                _loggerEvents = loggerevents_database.GetCollection<LoggerEvents>(LoggerEventsCollectionName);
+                MongoServer server = (new MongoClient(mongoConnectionString)).GetServer();
+                _database = server.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
+                _loggerEvents = _database.GetCollection<LoggerEvents>(LoggerEventsCollectionName);
                 //create indexes
                 if (!_loggerEvents.IndexExists("loggerevents_datetime"))
                     _loggerEvents.CreateIndex("loggerevents_datetime");
@@ -88,6 +104,16 @@ namespace AB.Logger
                     _loggerEvents.CreateIndex("loggerevents_expirationdate");
             }
             catch { }
+#else
+            MongoClient client = new MongoClient(mongoConnectionString);
+            _database = client.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
+            _loggerEvents = _database.GetCollection<LoggerEvents>(LoggerEventsCollectionName);
+            //create indexes
+            if (!_loggerEvents.Indexes.List().ToList().Any(index => index["key"].AsBsonDocument.Elements.Any(element => element.Name == "loggerevents_datetime")))
+                _loggerEvents.Indexes.CreateOne(new CreateIndexModel<LoggerEvents>(Builders<LoggerEvents>.IndexKeys.Ascending("loggerevents_datetime"), new CreateIndexOptions { Unique = false }));
+            if (!_loggerEvents.Indexes.List().ToList().Any(index => index["key"].AsBsonDocument.Elements.Any(element => element.Name == "loggerevents_expirationdate")))
+                _loggerEvents.Indexes.CreateOne(new CreateIndexModel<LoggerEvents>(Builders<LoggerEvents>.IndexKeys.Ascending("loggerevents_expirationdate"), new CreateIndexOptions { Unique = false }));
+#endif
 
             SetDefaultProperties();
         }
@@ -177,7 +203,12 @@ namespace AB.Logger
                 log.loggerevents_username = username;
                 log.loggerevents_datetime = DateTime.UtcNow;
                 log.loggerevents_expirationdate = expirationdate;
+#if NETFRAMEWORK
                 _loggerEvents.Save(log);
+#else
+                IMongoCollection<LoggerEvents> typedCollection = _database.GetCollection<LoggerEvents>(LoggerEventsCollectionName);
+                typedCollection.InsertOne(log);
+#endif
 
                 ret = log._id.ToString();
             }
@@ -281,8 +312,16 @@ namespace AB.Logger
 
             try
             {
+#if NETFRAMEWORK
                 MongoCursor<LoggerEvents> loggereventst = _loggerEvents.Find(Query<LoggerEvents>.Where(criteria)).SetSortOrder(SortBy.Ascending("loggerevents_datetime"));
                 ret = loggereventst.ToList<LoggerEvents>();
+#else
+                IMongoCollection<LoggerEvents> collection = _loggerEvents as IMongoCollection<LoggerEvents>;
+                ret = collection.Find(criteria)
+                                .SortBy(r => r.loggerevents_datetime)
+                                .ToList();
+#endif
+
                 ret.ToList().ForEach(r => r._idstring = r._id.ToString());
             }
             catch { }
@@ -307,15 +346,21 @@ namespace AB.Logger
 
             try
             {
+#if NETFRAMEWORK
                 _loggerEvents.Remove(Query.EQ("_id", new ObjectId(id)));
+
+#else
+                FilterDefinition<LoggerEvents> filter = Builders<LoggerEvents>.Filter.Eq("_id", new ObjectId(id));
+                _loggerEvents.DeleteOne(filter);
+#endif
 
                 ret = true;
             }
             catch { }
 
+
             return ret;
         }
-
 
         /// <summary>
         /// Update expiration date for a log
@@ -335,13 +380,24 @@ namespace AB.Logger
 
             try
             {
+#if NETFRAMEWORK
                 _loggerEvents.FindAndModify(new FindAndModifyArgs()
                 {
                     Query = Query.EQ("_id", new ObjectId(id)),
                     SortBy = SortBy.Null,
                     Update = Update.Set("loggerevents_expirationdate", expirationdate)
                 });
-
+#else
+                FilterDefinition<LoggerEvents> filter = Builders<LoggerEvents>.Filter.Eq("_id", new ObjectId(id));
+                UpdateDefinition<LoggerEvents> update = Builders<LoggerEvents>.Update.Set("loggerevents_expirationdate", expirationdate);
+                _loggerEvents.FindOneAndUpdate(
+                    filter,
+                    update,
+                    new FindOneAndUpdateOptions<LoggerEvents>
+                    {
+                        ReturnDocument = ReturnDocument.After
+                    });
+#endif
                 ret = true;
             }
             catch { }
@@ -358,9 +414,14 @@ namespace AB.Logger
 
             try
             {
+#if NETFRAMEWORK
                 _loggerEvents.Remove(Query.And(
                     Query.LT("loggerevents_expirationdate", DateTime.UtcNow)
                     ));
+#else
+                FilterDefinition<LoggerEvents> filter = Builders<LoggerEvents>.Filter.Lt("loggerevents_expirationdate", DateTime.UtcNow);
+                _loggerEvents.DeleteMany(filter);
+#endif
 
                 ret = true;
             }
@@ -382,9 +443,14 @@ namespace AB.Logger
 
             try
             {
+#if NETFRAMEWORK
                 _loggerEvents.Remove(Query.And(
                     Query.LT("loggerevents_datetime", DateTime.UtcNow.AddDays(days))
                     ));
+#else
+                FilterDefinition<LoggerEvents> filter = Builders<LoggerEvents>.Filter.Lt("loggerevents_datetime", DateTime.UtcNow.AddDays(days));
+                _loggerEvents.DeleteMany(filter);
+#endif
 
                 ret = true;
             }

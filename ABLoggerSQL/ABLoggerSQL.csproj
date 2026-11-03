@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net452</TargetFrameworks>
+    <TargetFrameworks>net472;netcoreapp3.1;net8.0</TargetFrameworks>
     <RootNamespace>AB.Logger</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.2.30307.0</Version>
-    <AssemblyVersion>1.2.30307.0</AssemblyVersion>
-    <FileVersion>1.2.30307.0</FileVersion>
-    <PackageVersion>1.2.30307.0</PackageVersion>
+    <Version>1.2.32303.2</Version>
+    <AssemblyVersion>1.2.32303.2</AssemblyVersion>
+    <FileVersion>1.2.32303.2</FileVersion>
+    <PackageVersion>1.2.32303.2</PackageVersion>
     <AssemblyTitle>ABLoggerSQL</AssemblyTitle>
     <Title>Logger for SQL</Title>
     <Product>Logger for SQL</Product>
@@ -41,11 +41,18 @@
       </PackagePath>
     </None>
   </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="mongocsharpdriver" Version="1.11.0" />
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="mongocsharpdriver" Version="2.12.0" />
   </ItemGroup>
-  <ItemGroup>
-    <Reference Include="System.ComponentModel.DataAnnotations" />
+  <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
+    <PackageReference Include="MongoDB.Driver" Version="3.0.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="2.1.7" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="MongoDB.Driver" Version="3.0.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="2.1.7" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
   </ItemGroup>

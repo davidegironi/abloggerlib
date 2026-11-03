@@ -7,18 +7,23 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace AB.Logger.Test.Model
+namespace AB.Logger.Test
 {
     using System;
     using System.Collections.Generic;
     
-    public partial class poststotags
+    public partial class tags
     {
-        public int posts_id { get; set; }
-        public int tags_id { get; set; }
-        public string poststotags_comments { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public tags()
+        {
+            this.poststotags = new HashSet<poststotags>();
+        }
     
-        public virtual posts posts { get; set; }
-        public virtual tags tags { get; set; }
+        public int tags_id { get; set; }
+        public string tags_name { get; set; }
+    
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<poststotags> poststotags { get; set; }
     }
 }

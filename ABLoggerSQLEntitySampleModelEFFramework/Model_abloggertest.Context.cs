@@ -7,16 +7,16 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace AB.Logger.Test.Model
+namespace AB.Logger.Test
 {
     using System;
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class tst_abloggertestEntities : DbContext
+    public partial class abloggertestContext : DbContext
     {
-        public tst_abloggertestEntities()
-            : base("name=tst_abloggertestEntities")
+        public abloggertestContext()
+            : base("name=abloggertestContext")
         {
         }
     

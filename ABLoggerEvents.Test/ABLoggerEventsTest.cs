@@ -1,10 +1,15 @@
 ﻿using AB.Logger.Objects;
-using MongoDB.Driver;
+#if NETFRAMEWORK
 using MongoDB.Driver.Builders;
+#else
+using MongoDB.Bson;
+#endif
+using MongoDB.Driver;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.IO;
 using System.Linq;
 
 namespace AB.Logger.Test
@@ -13,16 +18,40 @@ namespace AB.Logger.Test
     public class ABLoggerEventsTest
     {
         private ABLoggerEvents loggerevents = null;
+
+#if NETFRAMEWORK
         private MongoCollection<LoggerEvents> _loggerEvents = null;
+#else
+        private IMongoCollection<LoggerEvents> _loggerEvents = null;
+#endif
 
 #pragma warning disable
         public ABLoggerEventsTest()
         {
+#if !NETFRAMEWORK
+            File.Copy($"{System.Reflection.Assembly.GetExecutingAssembly().Location}.config", ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath, true);
+#endif
+            Directory.SetCurrentDirectory(TestContext.CurrentContext.TestDirectory);
+
+#if NETFRAMEWORK
+            MongoDatabase _database = null;
+#else
+            IMongoDatabase _database = null;
+#endif
             loggerevents = new ABLoggerEvents(ConfigurationManager.AppSettings["loggerEventsConnectionString"], "username", "ABLoggerEvents.Test", "MainModule", 30);
 
-            MongoServer loggerevents_server = (new MongoClient(ConfigurationManager.AppSettings["loggerEventsConnectionString"])).GetServer();
-            MongoDatabase loggerevents_database = loggerevents_server.GetDatabase(MongoUrl.Create(ConfigurationManager.AppSettings["loggerEventsConnectionString"]).DatabaseName);
-            _loggerEvents = loggerevents_database.GetCollection<LoggerEvents>(ABLoggerEvents.LoggerEventsCollectionName);
+            string mongoConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"];
+            string LoggerEventsCollectionName = ABLoggerEvents.LoggerEventsCollectionName;
+
+#if NETFRAMEWORK
+            MongoServer server = (new MongoClient(mongoConnectionString)).GetServer();
+            MongoDatabase database = server.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
+            _loggerEvents = database.GetCollection<LoggerEvents>(LoggerEventsCollectionName);
+#else
+            MongoClient client = new MongoClient(mongoConnectionString);
+            _database = client.GetDatabase(MongoUrl.Create(mongoConnectionString).DatabaseName);
+            _loggerEvents = _database.GetCollection<LoggerEvents>(LoggerEventsCollectionName);
+#endif
         }
 
         [Test]
@@ -48,7 +77,7 @@ namespace AB.Logger.Test
 
             bool actual = loggerevents.Remove(id);
 
-            Assert.IsTrue(actual);
+            Assert.That(actual, Is.EqualTo(true));
         }
 
         [Test]
@@ -56,7 +85,7 @@ namespace AB.Logger.Test
         {
             bool actual = loggerevents.Remove("xxx");
 
-            Assert.IsFalse(actual);
+            Assert.That(actual, Is.EqualTo(false));
         }
 
         [Test]
@@ -65,7 +94,7 @@ namespace AB.Logger.Test
             string id = loggerevents.Log(ABLoggerEvents.Level.INFO, "Event3", "test text", (Nullable<DateTime>)null);
 
             bool actual = loggerevents.UpdateExpirationDate(id, DateTime.Now);
-            Assert.IsTrue(actual);
+            Assert.That(actual, Is.EqualTo(true));
         }
 
         [Test]
@@ -74,7 +103,7 @@ namespace AB.Logger.Test
             string id = loggerevents.Log(ABLoggerEvents.Level.INFO, "Event4", "test text", DateTime.Now);
 
             bool actual = loggerevents.UpdateExpirationDate(id, null);
-            Assert.IsTrue(actual);
+            Assert.That(actual, Is.EqualTo(true));
         }
 
         [Test]
@@ -97,13 +126,19 @@ namespace AB.Logger.Test
         [Test]
         public void Purge_PurgeFull1()
         {
+#if NETFRAMEWORK
             _loggerEvents.RemoveAll();
+#else
+            _loggerEvents.DeleteMany(FilterDefinition<LoggerEvents>.Empty);
+#endif
 
             Assert.That(loggerevents.GetLogs(r => r._idstring != null).Count(), Is.EqualTo(0));
 
             loggerevents.Log(ABLoggerEvents.Level.INFO, "Event5", "test text", DateTime.Now.AddDays(+30));
             loggerevents.Log(ABLoggerEvents.Level.INFO, "Event5", "test text", DateTime.Now.AddDays(+30));
+
             //fake all datetime
+#if NETFRAMEWORK
             foreach (LoggerEvents log in _loggerEvents.FindAll())
             {
                 _loggerEvents.FindAndModify(new FindAndModifyArgs()
@@ -113,23 +148,54 @@ namespace AB.Logger.Test
                     Update = Update.Set("loggerevents_datetime", DateTime.Now.AddDays(-30))
                 });
             }
+#else
+            List<LoggerEvents> allLogs = _loggerEvents.Find(Builders<LoggerEvents>.Filter.Empty).ToList();
+            foreach (LoggerEvents log in allLogs)
+            {
+                FilterDefinition<LoggerEvents> filter = Builders<LoggerEvents>.Filter.Eq("_id", log._id);
+                UpdateDefinition<LoggerEvents> update = Builders<LoggerEvents>.Update.Set("loggerevents_datetime", DateTime.Now.AddDays(-30));
+                _loggerEvents.FindOneAndUpdate(
+                    filter,
+                    update,
+                    new FindOneAndUpdateOptions<LoggerEvents>
+                    {
+                        ReturnDocument = ReturnDocument.After
+                    });
+            }
+#endif
 
             loggerevents.Log(ABLoggerEvents.Level.INFO, "Event5", "test text", DateTime.Now.AddDays(+30));
             loggerevents.Log(ABLoggerEvents.Level.INFO, "Event5", "test text", DateTime.Now.AddDays(-10));
 
+#if NETFRAMEWORK
             Assert.That(_loggerEvents.Count(), Is.EqualTo(4));
+#else
+            Assert.That(_loggerEvents.EstimatedDocumentCount(), Is.EqualTo(4));
+#endif
 
             loggerevents.Purge();
 
+#if NETFRAMEWORK
             Assert.That(_loggerEvents.Count(), Is.EqualTo(3));
+#else
+            Assert.That(_loggerEvents.EstimatedDocumentCount(), Is.EqualTo(3));
+#endif
 
             loggerevents.PurgeFull(-40);
 
+#if NETFRAMEWORK
             Assert.That(_loggerEvents.Count(), Is.EqualTo(3));
+#else
+            Assert.That(_loggerEvents.EstimatedDocumentCount(), Is.EqualTo(3));
+#endif
 
             loggerevents.PurgeFull(-10);
 
+#if NETFRAMEWORK
             Assert.That(_loggerEvents.Count(), Is.EqualTo(1));
+#else
+            Assert.That(_loggerEvents.EstimatedDocumentCount(), Is.EqualTo(1));
+#endif
         }
 
     }

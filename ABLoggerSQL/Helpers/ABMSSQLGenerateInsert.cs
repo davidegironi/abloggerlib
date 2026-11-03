@@ -6,14 +6,17 @@
 #endregion
 
 using System.Data;
+#if NETFRAMEWORK
 using System.Data.SqlClient;
+#else
+using Microsoft.Data.SqlClient;
+#endif
 
 namespace AB.Logger.Helpers
 {
     public class ABMSSQLGenerateInsert
     {
         private SqlConnection sqlConnection = null;
-
 
         /// <summary>
         /// Constructors

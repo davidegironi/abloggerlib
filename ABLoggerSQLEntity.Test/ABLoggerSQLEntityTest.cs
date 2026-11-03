@@ -1,26 +1,39 @@
-﻿using System;
+﻿using AB.Logger.Objects;
+using NUnit.Framework;
 using System.Collections.Generic;
 using System.Configuration;
+#if NETFRAMEWORK
+using TestModelContext = AB.Logger.Test.abloggertestContext;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
+#else
+using AB.Logger.Test.Entity.Context;
+using AB.Logger.Test.Entity.Models;
+using TestModelContext = AB.Logger.Test.Entity.Context.abloggertestContext;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+#endif
+using System.IO;
 using System.Linq;
 using System.Threading;
-using AB.Logger.Objects;
-using AB.Logger.Test.Model;
-using NUnit.Framework;
 
 namespace AB.Logger.Test
 {
     [TestFixture]
     public class ABLoggerSQLEntityTest
     {
-        public tst_abloggertestEntities context = null;
+        public TestModelContext context = null;
         private ABLoggerSQL loggersql = null;
         private ABLoggerSQLEntity loggersqlentity = null;
         private string database = "tst_abloggertest";
 
         public ABLoggerSQLEntityTest()
         {
+#if !NETFRAMEWORK
+            File.Copy($"{System.Reflection.Assembly.GetExecutingAssembly().Location}.config", ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath, true);
+#endif
+            Directory.SetCurrentDirectory(TestContext.CurrentContext.TestDirectory);
+
             //build test data
             string username = "username";
             string application = "ABLoggerSQL.Test";
@@ -29,7 +42,7 @@ namespace AB.Logger.Test
             loggersql = new ABLoggerSQLEntity(ConfigurationManager.AppSettings["loggerSQLConnectionString"], username, application, module, database, 30);
             loggersqlentity = new ABLoggerSQLEntity(ConfigurationManager.AppSettings["loggerSQLConnectionString"], username, application, module, database, 30);
 
-            context = new tst_abloggertestEntities();
+            context = new TestModelContext();
 
             AddTestData();
         }
@@ -90,13 +103,13 @@ namespace AB.Logger.Test
                 context.SaveChanges();
             }
             catch { }
-           loggersqlentity.LogEntities(context, entitesToLog.ToArray());
-           loggersqlentity.UpdateText(
-                loggersqlentity.GetLogs(
-                    ABLoggerSQLEntityFrameworkHelper.GetEntityEntryTableName<posts>(context, _posts),
-                    ABLoggerSQLEntity.SerializeWhereId(ABLoggerSQLEntityFrameworkHelper.GetEntityEntryKeyPairs<posts>(context, _posts))
-                    ).Last()._idstring
-                , "Add");
+            loggersqlentity.LogEntities(context, entitesToLog.ToArray());
+            loggersqlentity.UpdateText(
+                 loggersqlentity.GetLogs(
+                     ABLoggerSQLEntityFrameworkHelper.GetEntityEntryTableName<posts>(context, _posts),
+                     ABLoggerSQLEntity.SerializeWhereId(ABLoggerSQLEntityFrameworkHelper.GetEntityEntryKeyPairs<posts>(context, _posts))
+                     ).Last()._idstring
+                 , "Add");
 
             Thread.Sleep(1000);
 
@@ -221,9 +234,13 @@ namespace AB.Logger.Test
             _posts.posts_email = "username@email.com";
             context.posts.Add(_posts);
 
+#if NETFRAMEWORK
             DbEntityEntry entityEntry = context.ChangeTracker.Entries().Where(e => e.State == EntityState.Added).FirstOrDefault();
+#else
+            EntityEntry entityEntry = context.ChangeTracker.Entries().Where(e => e.State == EntityState.Added).FirstOrDefault();
+#endif
 
-            string expected = "{ \"posts_id\" : 0, \"blogs_id\" : "+blogs_id+", \"posts_title\" : \"Postx\", \"posts_text\" : \"test text x\", \"posts_username\" : \"username\", \"posts_email\" : \"username@email.com\" }";
+            string expected = "{ \"posts_id\" : 0, \"blogs_id\" : " + blogs_id + ", \"posts_title\" : \"Postx\", \"posts_text\" : \"test text x\", \"posts_username\" : \"username\", \"posts_email\" : \"username@email.com\" }";
             string actual = ABLoggerSQLEntity.SerializeEntity(entityEntry);
             Assert.That(actual, Is.EqualTo(expected));
         }
@@ -242,18 +259,22 @@ namespace AB.Logger.Test
             _posts.posts_email = "username@email.com";
             context.posts.Add(_posts);
 
+#if NETFRAMEWORK
             DbEntityEntry entityEntry = context.ChangeTracker.Entries().Where(e => e.State == EntityState.Added).FirstOrDefault();
+#else
+            EntityEntry entityEntry = context.ChangeTracker.Entries().Where(e => e.State == EntityState.Added).FirstOrDefault();
+#endif
 
             string serialized = ABLoggerSQLEntity.SerializeEntity(entityEntry);
             string expected = "{\"posts_id\":0,\"blogs_id\":" + blogs_id + ",\"posts_title\":\"Postx\",\"posts_text\":\"test text x\",\"posts_username\":\"username\",\"posts_email\":\"username@email.com\"}";
             Dictionary<string, object> deserialized = ABLoggerSQLEntity.DeserializeEntityToDictionary(serialized).ToDictionary(t => t.Key, t => t.Value);
 
-            Assert.IsTrue(deserialized.ContainsKey("posts_id"));
-            Assert.IsTrue(deserialized.ContainsKey("posts_title"));
-            Assert.IsFalse(deserialized.ContainsKey("xxx"));
+            Assert.That(deserialized.ContainsKey("posts_id"), Is.EqualTo(true));
+            Assert.That(deserialized.ContainsKey("posts_title"), Is.EqualTo(true));
+            Assert.That(deserialized.ContainsKey("xxx"), Is.EqualTo(false));
 
             object value = null;
-	        deserialized.TryGetValue("posts_title", out value);
+            deserialized.TryGetValue("posts_title", out value);
             Assert.That(value, Is.EqualTo("Postx"));
         }
 

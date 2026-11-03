@@ -1,12 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net452</TargetFrameworks>
+    <TargetFrameworks>net472;netcoreapp3.1;net8.0-windows</TargetFrameworks>
+    <NoWarn>$(NoWarn);CA1416;</NoWarn>
     <RootNamespace>AB.Logger.UI</RootNamespace>
+    <OutputType>Library</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.2.30307.0</Version>
-    <AssemblyVersion>1.2.30307.0</AssemblyVersion>
-    <FileVersion>1.2.30307.0</FileVersion>
-    <PackageVersion>1.2.30307.0</PackageVersion>
+    <Version>1.2.32303.2</Version>
+    <AssemblyVersion>1.2.32303.2</AssemblyVersion>
+    <FileVersion>1.2.32303.2</FileVersion>
+    <PackageVersion>1.2.32303.2</PackageVersion>
     <AssemblyTitle>ABLoggerSQLEntityUI</AssemblyTitle>
     <Title>Logger for SQL Entity UI helper</Title>
     <Product>Logger for SQL Entity UI helper</Product>
@@ -41,15 +44,13 @@
       </PackagePath>
     </None>
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Update="ABLoggerSQLEntityUIDataViewer.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
+    <Compile Update="ABLoggerSQLEntityUIDataViewer.cs" />
     <Compile Update="ABLoggerSQLEntityUIDataViewer.Designer.cs">
       <DependentUpon>ABLoggerSQLEntityUIDataViewer.cs</DependentUpon>
     </Compile>

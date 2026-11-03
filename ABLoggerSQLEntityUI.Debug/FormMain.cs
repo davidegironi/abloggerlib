@@ -2,13 +2,15 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
+#if NETFRAMEWORK
 using System.Data.SqlClient;
+#else
+using Microsoft.Data.SqlClient;
+#endif
 using System.Linq;
 using System.Windows.Forms;
-using AB.Logger;
 using AB.Logger.Objects;
 using AB.Logger.Test;
-using AB.Logger.UI;
 
 namespace AB.Logger.UI.Test
 {
@@ -23,9 +25,9 @@ namespace AB.Logger.UI.Test
 
         private void FormMain_Load(object sender, EventArgs e)
         {
-            sqlConnection.ConnectionString = ConfigurationManager.AppSettings["tst_abloggertestConnectionString"];
+            sqlConnection.ConnectionString = ConfigurationManager.AppSettings["abloggertestConnectionString"];
 
-            button_testlogui_Click(sender, e);            
+            button_testlogui_Click(sender, e);
         }
 
         private void button_testlogui_Click(object sender, EventArgs e)
@@ -87,7 +89,7 @@ namespace AB.Logger.UI.Test
                 true,
                 true).ShowDialog();
         }
-        
+
         public string parse_blogs_id(object i)
         {
             string ret = "";

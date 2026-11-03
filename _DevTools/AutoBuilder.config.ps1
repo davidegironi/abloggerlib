@@ -6,7 +6,7 @@ $solutionName = "ABLoggerLib"
 $versionMajor = "1"
 $versionMinor = "2"
 $versionBuild = GetVersionBuild
-$versionRevision = "0"
+$versionRevision = "2"
 #build version number
 $version = GetVersion $versionMajor $versionMinor $versionBuild $versionRevision
 
@@ -55,6 +55,12 @@ $builds = @(
 			},
 			@{
 				Name = "ABLoggerSQLEntity.Test";
+			},
+			@{
+				Name = "ABLoggerSQLEntitySampleModelEFCore";
+			},
+			@{
+				Name = "ABLoggerSQLEntitySampleModelEFFramework";
 			}
 		);
 		#files to include in the release binary package

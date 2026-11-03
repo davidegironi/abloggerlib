@@ -9,11 +9,17 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using System;
 using System.Collections.Generic;
+#if NETFRAMEWORK
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
+using System.Reflection;
+#else
+using System.Reflection;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+#endif
 using System.IO;
 using System.Linq;
-using System.Reflection;
 
 namespace AB.Logger
 {
@@ -29,7 +35,11 @@ namespace AB.Logger
         /// </summary>
         public class EntitiesToLogCollection
         {
+#if NETFRAMEWORK
             public DbEntityEntry entityEntry { get; set; }
+#else
+            public EntityEntry entityEntry { get; set; }
+#endif
             public Action loggerSQLAction { get; set; }
             public IDictionary<string, object> entityEntryKey { get; set; }
             public string databaseTable { get; set; }
@@ -232,7 +242,11 @@ namespace AB.Logger
         /// </summary>
         /// <param name="entityEntry"></param>
         /// <returns></returns>
+#if NETFRAMEWORK
         public static string SerializeEntity(DbEntityEntry entityEntry)
+#else
+        public static string SerializeEntity(EntityEntry entityEntry)
+#endif
         {
             string ret = null;
 
@@ -240,7 +254,11 @@ namespace AB.Logger
             {
                 Dictionary<string, object> o = new Dictionary<string, object>();
                 //get scalar properties of the entity
+#if NETFRAMEWORK
                 List<string> scalarProperties = entityEntry.CurrentValues.PropertyNames.ToList();
+#else
+                List<string> scalarProperties = entityEntry.CurrentValues.Properties.Select(p => p.Name).ToList();
+#endif
                 //build the object
                 foreach (PropertyInfo pt in entityEntry.Entity.GetType().GetProperties())
                 {
@@ -281,10 +299,21 @@ namespace AB.Logger
             List<EntitiesToLogCollection> entitiesToLog = new List<EntitiesToLogCollection>();
 
             //get entities to log
+#if NETFRAMEWORK
             List<DbEntityEntry> entityEntries = GetEntityEntriesToLog(context, loggerSQLEntityState, null).ToList();
             if (logOnlyLastOne)
                 entityEntries = entityEntries.Reverse<DbEntityEntry>().ToList();
+#else
+            List<EntityEntry> entityEntries = GetEntityEntriesToLog(context, loggerSQLEntityState, null).ToList();
+            if (logOnlyLastOne)
+                entityEntries = entityEntries.Reverse<EntityEntry>().ToList();
+#endif
+
+#if NETFRAMEWORK
             foreach (DbEntityEntry entityEntry in entityEntries)
+#else
+            foreach (EntityEntry entityEntry in entityEntries)
+#endif
             {
                 EntitiesToLogCollection entityToLog = new EntitiesToLogCollection();
                 entityToLog.entityEntry = entityEntry;
@@ -348,7 +377,11 @@ namespace AB.Logger
             //log entities
             foreach (EntitiesToLogCollection entityToLog in entitiesToLog)
             {
+#if NETFRAMEWORK
                 DbEntityEntry entityEntry = entityToLog.entityEntry;
+#else
+                EntityEntry entityEntry = entityToLog.entityEntry;
+#endif
                 Action loggerSQLAction = entityToLog.loggerSQLAction;
                 string databaseTable = entityToLog.databaseTable;
 
@@ -456,9 +489,9 @@ namespace AB.Logger
             {
                 ret = SaveChanges();
             }
-            catch (Exception e)
+            catch
             {
-                throw e;
+                throw;
             }
 
             //log entites
@@ -474,14 +507,26 @@ namespace AB.Logger
         /// <param name="loggerSQLEntityState"></param>
         /// <param name="entityEntryKeyPairs"></param>
         /// <returns></returns>
+#if NETFRAMEWORK
         private static IList<DbEntityEntry> GetEntityEntriesToLog(DbContext context, EntityStates loggerSQLEntityState, IDictionary<string, object> entityEntryKeyPairs)
+#else
+        private static IList<EntityEntry> GetEntityEntriesToLog(DbContext context, EntityStates loggerSQLEntityState, IDictionary<string, object> entityEntryKeyPairs)
+#endif
         {
+#if NETFRAMEWORK
             List<DbEntityEntry> entities = new List<DbEntityEntry>();
+#else
+            List<EntityEntry> entities = new List<EntityEntry>();
+#endif
 
             try
             {
                 //get all entities
+#if NETFRAMEWORK
                 List<DbEntityEntry> entityEntries = new List<DbEntityEntry>();
+#else
+                List<EntityEntry> entityEntries = new List<EntityEntry>();
+#endif
                 if (loggerSQLEntityState == EntityStates.ADDED)
                     entityEntries = context.ChangeTracker.Entries().Where(e => e.State == EntityState.Added).ToList();
                 else if (loggerSQLEntityState == EntityStates.MODIFIED)
@@ -497,7 +542,11 @@ namespace AB.Logger
                 //filter entities
                 if (entityEntryKeyPairs != null && entityEntryKeyPairs.Keys.Count > 0)
                 {
+#if NETFRAMEWORK
                     foreach (DbEntityEntry entity in entityEntries)
+#else
+                    foreach (EntityEntry entity in entityEntries)
+#endif
                     {
                         IDictionary<string, object> selectedKeyPair = ABLoggerSQLEntityFrameworkHelper.GetEntityEntryKeyPairs(context, entity);
                         if (DictionaryEqual<string, object>(selectedKeyPair, entityEntryKeyPairs))
@@ -547,13 +596,21 @@ namespace AB.Logger
         /// <param name="context"></param>
         /// <param name="entityEntry"></param>
         /// <returns></returns>
+#if NETFRAMEWORK
         private static Action ConvertEntityStateToLoggerSQLAction(DbContext context, DbEntityEntry entityEntry)
+#else
+        private static Action ConvertEntityStateToLoggerSQLAction(DbContext context, EntityEntry entityEntry)
+#endif
         {
             Action ret = Action.OTHER;
 
             try
             {
+#if NETFRAMEWORK
                 switch (((IObjectContextAdapter)context).ObjectContext.ObjectStateManager.GetObjectStateEntry(entityEntry.Entity).State)
+#else
+                switch (entityEntry.State)
+#endif
                 {
                     case EntityState.Added:
                         ret = Action.INSERT;
