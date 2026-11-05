@@ -3,9 +3,9 @@
     <TargetFrameworks>net472;netcoreapp3.1;net8.0</TargetFrameworks>
     <RootNamespace>AB.Logger.Test</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.2.32303.2</Version>
-    <AssemblyVersion>1.2.32303.2</AssemblyVersion>
-    <FileVersion>1.2.32303.2</FileVersion>
+    <Version>1.2.32305.3</Version>
+    <AssemblyVersion>1.2.32305.3</AssemblyVersion>
+    <FileVersion>1.2.32305.3</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <None Update="App.Debug.config">
@@ -43,7 +43,7 @@
     <Reference Include="System.Configuration" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="5.0.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.0" />

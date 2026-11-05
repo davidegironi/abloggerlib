@@ -459,10 +459,24 @@ namespace AB.Logger
                 whereid.Trim().CompareTo("") == 0)
                 return ret;
 
+#if NETFRAMEWORK
+            try
+            {
+                MongoCursor<LoggerSQL> logs = _loggerSQL.Find(Query.And(
+                    Query.EQ("loggersql_database", database.Trim()),
+                    Query.EQ("loggersql_table", table.Trim()),
+                    Query.EQ("loggersql_whereid", whereid.Trim())))
+                    .SetSortOrder(SortBy.Ascending("loggersql_datetime"));
+                ret = logs.ToList();
+                ret.ToList().ForEach(r => r._idstring = r._id.ToString());
+            }
+            catch { }
+#else
             ret = GetLogs(r =>
                 r.loggersql_database == database.Trim() &&
                 r.loggersql_table == table.Trim() &&
                 r.loggersql_whereid == whereid.Trim());
+#endif
 
             return ret;
         }

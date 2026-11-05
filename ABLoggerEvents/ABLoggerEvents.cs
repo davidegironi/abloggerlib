@@ -313,7 +313,7 @@ namespace AB.Logger
             try
             {
 #if NETFRAMEWORK
-                MongoCursor<LoggerEvents> loggereventst = _loggerEvents.Find(Query<LoggerEvents>.Where(criteria)).SetSortOrder(SortBy.Ascending("loggerevents_datetime"));
+                MongoCursor<LoggerEvents> loggereventst = _loggerEvents.Find(BuildLegacyQuery(criteria.Body, criteria.Parameters[0])).SetSortOrder(SortBy.Ascending("loggerevents_datetime"));
                 ret = loggereventst.ToList<LoggerEvents>();
 #else
                 IMongoCollection<LoggerEvents> collection = _loggerEvents as IMongoCollection<LoggerEvents>;
@@ -328,6 +328,21 @@ namespace AB.Logger
 
             return ret;
         }
+
+#if NETFRAMEWORK
+        private static IMongoQuery BuildLegacyQuery(Expression expression, ParameterExpression parameter)
+        {
+            BinaryExpression binaryExpression = expression as BinaryExpression;
+            if (binaryExpression != null && binaryExpression.NodeType == ExpressionType.AndAlso)
+            {
+                return Query.And(
+                    BuildLegacyQuery(binaryExpression.Left, parameter),
+                    BuildLegacyQuery(binaryExpression.Right, parameter));
+            }
+
+            return Query<LoggerEvents>.Where(Expression.Lambda<Func<LoggerEvents, bool>>(expression, parameter));
+        }
+#endif
 
         /// <summary>
         /// Remove the selected log
