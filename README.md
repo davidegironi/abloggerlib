@@ -1,7 +1,7 @@
 About
 ===
 
-**ABLoggerLib** is a logger library to help record data.
+**ABLoggerLib** provides .NET logging libraries for application events and SQL activity.
 
 ## Development
 

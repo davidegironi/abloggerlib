@@ -6,10 +6,10 @@
     <OutputType>Library</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.2.32305.3</Version>
-    <AssemblyVersion>1.2.32305.3</AssemblyVersion>
-    <FileVersion>1.2.32305.3</FileVersion>
-    <PackageVersion>1.2.32305.3</PackageVersion>
+    <Version>1.2.32417.3</Version>
+    <AssemblyVersion>1.2.32417.3</AssemblyVersion>
+    <FileVersion>1.2.32417.3</FileVersion>
+    <PackageVersion>1.2.32417.3</PackageVersion>
     <AssemblyTitle>ABLoggerSQLEntityUI</AssemblyTitle>
     <Title>Logger for SQL Entity UI helper</Title>
     <Product>Logger for SQL Entity UI helper</Product>
