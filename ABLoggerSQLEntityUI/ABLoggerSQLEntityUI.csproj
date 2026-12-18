@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net472;netcoreapp3.1;net8.0-windows</TargetFrameworks>
-    <NoWarn>$(NoWarn);CA1416;</NoWarn>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
     <RootNamespace>AB.Logger.UI</RootNamespace>
     <OutputType>Library</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
