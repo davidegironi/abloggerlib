@@ -18,7 +18,7 @@
     <PackageTags>logger, libray, sql, entity framework</PackageTags>
     <PackageProjectUrl>https://github.com/davidegironi/abloggerlib</PackageProjectUrl>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <PackageIcon>ico_llelib.png</PackageIcon>
+    <PackageIcon>ico_llslib.png</PackageIcon>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Copyright>Copyright (c) Davide Gironi, 2015</Copyright>
@@ -35,7 +35,7 @@
       <PackagePath>
       </PackagePath>
     </None>
-    <None Include="Resources\Images\ico_llelib.png">
+    <None Include="Resources\Images\ico_llslib.png">
       <Pack>True</Pack>
       <PackagePath>
       </PackagePath>

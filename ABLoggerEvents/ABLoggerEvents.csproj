@@ -19,7 +19,7 @@
     <PackageTags>logger, libray, events</PackageTags>
     <PackageProjectUrl>https://github.com/davidegironi/abloggerlib</PackageProjectUrl>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <PackageIcon>ico_llvlib.png</PackageIcon>
+    <PackageIcon>ico_llelib.png</PackageIcon>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryType>git</RepositoryType>
@@ -35,7 +35,7 @@
       <PackagePath>
       </PackagePath>
     </None>
-    <None Include="Resources\Images\ico_llvlib.png">
+    <None Include="Resources\Images\ico_llelib.png">
       <Pack>True</Pack>
       <PackagePath>
       </PackagePath>
