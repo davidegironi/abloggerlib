@@ -3,9 +3,9 @@
     <TargetFrameworks>net472;netcoreapp3.1;net8.0</TargetFrameworks>
     <RootNamespace>AB.Logger.Test</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.2.32417.3</Version>
-    <AssemblyVersion>1.2.32417.3</AssemblyVersion>
-    <FileVersion>1.2.32417.3</FileVersion>
+    <Version>1.2.32418.3</Version>
+    <AssemblyVersion>1.2.32418.3</AssemblyVersion>
+    <FileVersion>1.2.32418.3</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <None Update="App.Debug.config">
