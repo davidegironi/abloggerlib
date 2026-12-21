@@ -4,9 +4,9 @@
     <LangVersion>8.0</LangVersion>
     <RootNamespace>AB.Logger.Test</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.2.32418.3</Version>
-    <AssemblyVersion>1.2.32418.3</AssemblyVersion>
-    <FileVersion>1.2.32418.3</FileVersion>
+    <Version>1.2.32420.3</Version>
+    <AssemblyVersion>1.2.32420.3</AssemblyVersion>
+    <FileVersion>1.2.32420.3</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <None Update="App.Debug.config">
