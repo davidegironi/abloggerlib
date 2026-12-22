@@ -3,9 +3,9 @@
     <TargetFrameworks>netcoreapp3.1;net8.0</TargetFrameworks>
     <NoWarn>$(NoWarn);CS8981</NoWarn>
     <RootNamespace>AB.Logger.Test</RootNamespace>
-    <Version>1.2.32420.3</Version>
-    <AssemblyVersion>1.2.32420.3</AssemblyVersion>
-    <FileVersion>1.2.32420.3</FileVersion>
+    <Version>1.2.32421.3</Version>
+    <AssemblyVersion>1.2.32421.3</AssemblyVersion>
+    <FileVersion>1.2.32421.3</FileVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.1" />
