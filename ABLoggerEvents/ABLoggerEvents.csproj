@@ -3,10 +3,10 @@
     <TargetFrameworks>net472;netcoreapp3.1;net8.0</TargetFrameworks>
     <RootNamespace>AB.Logger</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.2.32422.3</Version>
-    <AssemblyVersion>1.2.32422.3</AssemblyVersion>
-    <FileVersion>1.2.32422.3</FileVersion>
-    <PackageVersion>1.2.32422.3</PackageVersion>
+    <Version>1.2.32423.3</Version>
+    <AssemblyVersion>1.2.32423.3</AssemblyVersion>
+    <FileVersion>1.2.32423.3</FileVersion>
+    <PackageVersion>1.2.32423.3</PackageVersion>
     <AssemblyTitle>ABLoggerEvents</AssemblyTitle>
     <Title>Logger Events</Title>
     <Product>Logger Events</Product>
